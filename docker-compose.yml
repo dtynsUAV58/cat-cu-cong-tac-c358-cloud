@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: c358
+      POSTGRES_USER: c358
+      POSTGRES_PASSWORD: c358_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    environment:
+      SECRET_KEY: local-dev-secret
+      DATABASE_URL: postgresql://c358:c358_password@postgres:5432/c358
+      CORS_ORIGINS: http://localhost:5173
+      ADMIN_DEFAULT_USERNAME: DTYNS
+      ADMIN_DEFAULT_PASSWORD: 040820044@
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:

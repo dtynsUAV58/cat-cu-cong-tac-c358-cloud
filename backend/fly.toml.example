@@ -1,0 +1,19 @@
+app = "c358-backend"
+primary_region = "sin"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  ACCESS_TOKEN_EXPIRE_MINUTES = "1440"
+  ADMIN_DEFAULT_USERNAME = "admin"
+
+[[services]]
+  internal_port = 8000
+  protocol = "tcp"
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]

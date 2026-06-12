@@ -1,0 +1,12 @@
+import { useState } from 'react'
+import { api } from '../api.js'
+import DataTable from '../components/DataTable.jsx'
+
+export default function AssignPage() {
+  const [form, setForm] = useState({ mission_name:'Trực ban', mission_type:'Trực ban', number_of_people:1, tick_value:1, class_names:['Tất cả'], avoid_last_assigned:true, ignore_unavailable_notes:true })
+  const [selected, setSelected] = useState([])
+  const set = (k,v)=>setForm({...form,[k]:v})
+  async function preview(){ setSelected(await api('/assignment/preview',{method:'POST',body:JSON.stringify(form)})) }
+  async function confirmAssign(){ await api('/assignment/confirm',{method:'POST',body:JSON.stringify({...form, selected_person_ids:selected.map(p=>p.id), note:''})}); alert('Đã xác nhận'); setSelected([]) }
+  return <section><h2>Cắt cử công tác</h2><div className="two-col"><div className="panel"><label>Tên nhiệm vụ<input value={form.mission_name} onChange={e=>set('mission_name',e.target.value)}/></label><label>Loại nhiệm vụ<select value={form.mission_type} onChange={e=>set('mission_type',e.target.value)}>{['Công tác thường','Công tác xa','Nhiệm vụ đột xuất','Trực ban','Khác'].map(x=><option key={x}>{x}</option>)}</select></label><label>Số người<input type="number" value={form.number_of_people} onChange={e=>set('number_of_people',Number(e.target.value))}/></label><label>Tick cộng<input type="number" value={form.tick_value} onChange={e=>set('tick_value',Number(e.target.value))}/></label><label>Lớp<input value={form.class_names.join(',')} onChange={e=>set('class_names',e.target.value.split(',').map(x=>x.trim()))}/></label><label><input type="checkbox" checked={form.avoid_last_assigned} onChange={e=>set('avoid_last_assigned',e.target.checked)}/> Không chọn người vừa đi</label><label><input type="checkbox" checked={form.ignore_unavailable_notes} onChange={e=>set('ignore_unavailable_notes',e.target.checked)}/> Bỏ qua ghi chú ốm/nghỉ/bận/miễn</label><button onClick={preview}>Tự động chọn</button><button onClick={preview}>Chọn lại</button><button className="primary" onClick={confirmAssign}>Xác nhận công tác</button></div><div><DataTable columns={[{key:'name',label:'Họ tên'},{key:'class_name',label:'Lớp'},{key:'tick_count',label:'Số lần'},{key:'note',label:'Ghi chú'}]} rows={selected} renderActions={row=><button onClick={()=>setSelected(selected.filter(p=>p.id!==row.id))}>Bỏ</button>}/></div></div></section>
+}
